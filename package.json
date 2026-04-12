@@ -1,0 +1,24 @@
+{
+  "name": "ai-email-reply-assistant",
+  "version": "1.0.0",
+  "description": "Backend API for an AI-powered email reply assistant school project.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "ai",
+    "email",
+    "express",
+    "azure-openai"
+  ],
+  "author": "Dawson Doonanco, Jiro Roales, Adlin Firdaus",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {}
+}
