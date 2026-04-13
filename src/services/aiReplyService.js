@@ -6,14 +6,11 @@ const TONE_INSTRUCTIONS = {
 };
 
 // This is the main AI service function.
-// The controller sends email + tone here.
+// The controller sends email + tone here and gets back reply text.
 async function generateEmailReply({ email, tone }) {
   // Demo mode lets the project work before Azure OpenAI is connected.
   if (shouldUseDemoMode()) {
-    return {
-      reply: buildDemoReply(email, tone),
-      provider: "demo"
-    };
+    return buildDemoReply(email, tone);
   }
 
   return generateWithAzureOpenAI(email, tone);
@@ -79,10 +76,7 @@ async function generateWithAzureOpenAI(email, tone) {
     throw error;
   }
 
-  return {
-    reply,
-    provider: "azure-openai"
-  };
+  return reply;
 }
 
 // This makes simple fake replies for testing before real AI is connected.

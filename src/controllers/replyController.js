@@ -15,14 +15,11 @@ async function generateReply(req, res, next) {
     }
 
     // Send the clean email + tone to the AI service.
-    const result = await generateEmailReply(validation.data);
+    const reply = await generateEmailReply(validation.data);
 
-    // Send the generated reply back to the frontend.
-    res.json({
-      reply: result.reply,
-      tone: validation.data.tone,
-      provider: result.provider
-    });
+    // Keep the API contract simple for the frontend:
+    // the frontend only needs the generated reply text.
+    res.json({ reply });
   } catch (error) {
     next(error);
   }
