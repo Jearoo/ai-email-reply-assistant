@@ -27,10 +27,11 @@ async function generateWithAzureOpenAI(email, tone) {
   const endpoint = requireEnv("AZURE_OPENAI_ENDPOINT");
   const apiKey = requireEnv("AZURE_OPENAI_API_KEY");
   const deployment = requireEnv("AZURE_OPENAI_DEPLOYMENT");
-  const apiVersion = process.env.AZURE_OPENAI_API_VERSION || "2024-02-15-preview";
+  const apiVersion =
+    process.env.AZURE_OPENAI_API_VERSION || "2024-02-15-preview";
+
   const url = `${endpoint.replace(/\/$/, "")}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
 
-  // This sends the email and tone instruction to Azure OpenAI.
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -42,15 +43,24 @@ async function generateWithAzureOpenAI(email, tone) {
         {
           role: "system",
           content:
-            "You help users draft email replies. Return only the finished reply, without labels, markdown, or explanations."
+            "You help users draft email replies. Return only the finished reply text, with no labels, no markdown, and no explanation."
         },
         {
           role: "user",
           content: [
-            TONE_INSTRUCTIONS[tone],
-            "Reply to this email or message:",
+            TONE_INSTRUCTIONS[tone] ||
+              "Write a clear and appropriate email reply.",
+            "Reply to the following email or message.",
+            "",
+            "Rules:",
+            "- Return only the reply text",
+            "- Keep the response natural and relevant",
+            "- Do not invent details that are not mentioned",
+            "- Keep it reasonably short",
+            "",
+            "Email:",
             email
-          ].join("\n\n")
+          ].join("\n")
         }
       ],
       temperature: tone === "concise" ? 0.3 : 0.6,
@@ -58,16 +68,25 @@ async function generateWithAzureOpenAI(email, tone) {
     })
   });
 
-  // If Azure has an error, send that error back through our backend.
-  if (!response.ok) {
-    const details = await response.text();
-    const error = new Error(`Azure OpenAI request failed: ${details}`);
-    error.statusCode = response.status;
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    const error = new Error("Azure OpenAI returned an invalid response.");
+    error.statusCode = 502;
     throw error;
   }
 
-  const data = await response.json();
-  const reply = data.choices?.[0]?.message?.content?.trim();
+  // If Azure has an error, send a clean error through our backend.
+  if (!response.ok) {
+    const message =
+      data?.error?.message || "Azure OpenAI request failed.";
+    const error = new Error(message);
+    error.statusCode = response.status || 502;
+    throw error;
+  }
+
+  const reply = data?.choices?.[0]?.message?.content?.trim();
 
   // Make sure Azure actually gave us text back.
   if (!reply) {
@@ -84,14 +103,26 @@ function buildDemoReply(email, tone) {
   const topic = summarizeEmail(email);
 
   if (tone === "formal") {
-    return `Hello,\n\nThank you for your message regarding ${topic}. I appreciate you reaching out. I will review the details and follow up with the next steps as soon as possible.\n\nBest regards,`;
+    return `Hello,
+
+Thank you for your message regarding ${topic}. I appreciate you reaching out. I will review the details and follow up with the next steps as soon as possible.
+
+Best regards,`;
   }
 
   if (tone === "casual") {
-    return `Hi,\n\nThanks for sending this over about ${topic}. I will take a look and get back to you soon.\n\nThanks!`;
+    return `Hi,
+
+Thanks for sending this over about ${topic}. I will take a look and get back to you soon.
+
+Thanks!`;
   }
 
-  return `Hi,\n\nThanks for the update about ${topic}. I will review it and follow up soon.\n\nBest,`;
+  return `Hi,
+
+Thanks for the update about ${topic}. I will review it and follow up soon.
+
+Best,`;
 }
 
 // This shortens the email text so demo replies are not too long.
