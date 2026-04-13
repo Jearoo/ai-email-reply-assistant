@@ -4,150 +4,54 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI Email Reply Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
         color-scheme: light;
-        font-family: Arial, Helvetica, sans-serif;
-        background: #f4f7f9;
-        color: #17202a;
+        background: #f3efe7;
+        color: #161616;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: #f3efe7;
       }
 
       body {
         margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(175, 88, 31, 0.14), transparent 28%),
+          linear-gradient(135deg, #f5f1e8 0%, #ece4d7 100%);
+        color: #161616;
+        font-family: "IBM Plex Mono", monospace;
       }
 
-      main {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 40px 20px;
-      }
-
-      h1 {
-        margin: 0 0 8px;
-        font-size: 2rem;
-      }
-
-      p {
-        line-height: 1.6;
-      }
-
-      form {
-        display: grid;
-        gap: 16px;
-        margin-top: 24px;
-      }
-
-      label {
-        font-weight: 700;
-      }
-
-      textarea,
+      button,
+      input,
       select,
-      button {
-        box-sizing: border-box;
-        width: 100%;
-        border: 1px solid #aebbc5;
-        border-radius: 8px;
+      textarea {
         font: inherit;
       }
 
-      textarea,
-      select {
-        padding: 12px;
-        background: #ffffff;
-      }
-
-      textarea {
-        min-height: 180px;
-        resize: vertical;
-      }
-
-      button {
-        padding: 12px 16px;
-        border: 0;
-        background: #0f766e;
-        color: #ffffff;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      button:disabled {
-        cursor: wait;
-        opacity: 0.75;
-      }
-
-      .output {
-        margin-top: 24px;
-        padding: 18px;
-        border-left: 5px solid #0f766e;
-        background: #ffffff;
-        white-space: pre-wrap;
-      }
-
-      .error {
-        border-left-color: #b42318;
+      ::selection {
+        background: rgba(169, 92, 44, 0.18);
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>AI Email Reply Assistant</h1>
-      <p>Paste an email, choose a tone, and generate a ready-to-send response.</p>
+    <div id="root"></div>
 
-      <form id="reply-form">
-        <label for="email">Email or message</label>
-        <textarea id="email" name="email" required>Hi, can you send me an update about the project timeline and confirm whether the demo will be ready by Friday?</textarea>
-
-        <label for="tone">Reply tone</label>
-        <select id="tone" name="tone">
-          <option value="formal">Formal</option>
-          <option value="casual">Casual</option>
-          <option value="concise">Concise</option>
-        </select>
-
-        <button type="submit">Generate Reply</button>
-      </form>
-
-      <section id="output" class="output" aria-live="polite">Generated reply will appear here.</section>
-    </main>
-
-    <script>
-      const form = document.querySelector("#reply-form");
-      const output = document.querySelector("#output");
-      const button = form.querySelector("button");
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        button.disabled = true;
-        button.textContent = "Generating...";
-        output.className = "output";
-        output.textContent = "Generating reply...";
-
-        try {
-          const response = await fetch("/api/generate-reply", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: form.email.value,
-              tone: form.tone.value
-            })
-          });
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || "Could not generate reply.");
-          }
-
-          output.textContent = data.reply;
-        } catch (error) {
-          output.className = "output error";
-          output.textContent = error.message;
-        } finally {
-          button.disabled = false;
-          button.textContent = "Generate Reply";
-        }
-      });
-    </script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="/app.js"></script>
   </body>
 </html>
