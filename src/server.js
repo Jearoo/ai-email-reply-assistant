@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const { createApp } = require("./app");
 
 // This is the port number the backend runs on.
